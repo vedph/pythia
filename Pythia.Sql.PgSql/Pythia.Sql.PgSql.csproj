@@ -37,6 +37,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<PackageReference Include="Fusi.Api.DataServices.PgSql" />
+		<PackageReference Include="Fusi.DbManager.PgSql" />
 		<PackageReference Include="Npgsql" />
 	</ItemGroup>
 

@@ -4,41 +4,44 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- Unified version for all packages -->
-    <PackageVersion Include="Corpus.Api.Controllers" Version="14.0.0" />
-    <PackageVersion Include="Corpus.Api.Models" Version="14.0.0" />
-    <PackageVersion Include="Corpus.Core" Version="14.0.0" />
-    <PackageVersion Include="Corpus.Core.Plugin" Version="14.0.0" />
-    <PackageVersion Include="Corpus.Sql" Version="14.0.0" />
-    <PackageVersion Include="Corpus.Sql.PgSql" Version="14.0.0" />
-    <PackageVersion Include="Pythia.Api.Controllers" Version="14.0.0" />
-    <PackageVersion Include="Pythia.Api.Models" Version="14.0.0" />
-    <PackageVersion Include="Pythia.Api.Services" Version="14.0.0" />
-    <PackageVersion Include="Pythia.Cli.Core" Version="14.0.0" />
-    <PackageVersion Include="Pythia.Cli.Plugin.Standard" Version="14.0.0" />
-    <PackageVersion Include="Pythia.Cli.Plugin.Udp" Version="14.0.0" />
-    <PackageVersion Include="Pythia.Cli.Plugin.Xlsx" Version="14.0.0" />
-    <PackageVersion Include="Pythia.Core" Version="14.0.0" />
-    <PackageVersion Include="Pythia.Core.Plugin" Version="14.0.0" />
-    <PackageVersion Include="Pythia.Sql" Version="14.0.0" />
-    <PackageVersion Include="Pythia.Sql.PgSql" Version="14.0.0" />
-    <PackageVersion Include="Pythia.Tagger" Version="14.0.0" />
-    <PackageVersion Include="Pythia.Tagger.Ita.Plugin" Version="14.0.0" />
-    <PackageVersion Include="Pythia.Tagger.LiteDB" Version="14.0.0" />
-    <PackageVersion Include="Pythia.Tools" Version="14.0.0" />
-    <PackageVersion Include="Pythia.Udp.Plugin" Version="14.0.0" />
-    <PackageVersion Include="Pythia.Xlsx.Plugin" Version="14.0.0" />
+    <PackageVersion Include="Corpus.Api.Controllers" Version="14.1.0" />
+    <PackageVersion Include="Corpus.Api.Models" Version="14.1.0" />
+    <PackageVersion Include="Corpus.Core" Version="14.1.0" />
+    <PackageVersion Include="Corpus.Core.Plugin" Version="14.1.0" />
+    <PackageVersion Include="Corpus.Sql" Version="14.1.0" />
+    <PackageVersion Include="Corpus.Sql.PgSql" Version="14.1.0" />
+    <PackageVersion Include="Pythia.Api.Controllers" Version="14.1.0" />
+    <PackageVersion Include="Pythia.Api.Models" Version="14.1.0" />
+    <PackageVersion Include="Pythia.Api.Services" Version="14.1.0" />
+    <PackageVersion Include="Pythia.Cli.Core" Version="14.1.0" />
+    <PackageVersion Include="Pythia.Cli.Plugin.Standard" Version="14.1.0" />
+    <PackageVersion Include="Pythia.Cli.Plugin.Udp" Version="14.1.0" />
+    <PackageVersion Include="Pythia.Cli.Plugin.Xlsx" Version="14.1.0" />
+    <PackageVersion Include="Pythia.Core" Version="14.1.0" />
+    <PackageVersion Include="Pythia.Core.Plugin" Version="14.1.0" />
+    <PackageVersion Include="Pythia.Sql" Version="14.1.0" />
+    <PackageVersion Include="Pythia.Sql.PgSql" Version="14.1.0" />
+    <PackageVersion Include="Pythia.Tagger" Version="14.1.0" />
+    <PackageVersion Include="Pythia.Tagger.Ita.Plugin" Version="14.1.0" />
+    <PackageVersion Include="Pythia.Tagger.LiteDB" Version="14.1.0" />
+    <PackageVersion Include="Pythia.Tools" Version="14.1.0" />
+    <PackageVersion Include="Pythia.Udp.Plugin" Version="14.1.0" />
+    <PackageVersion Include="Pythia.Xlsx.Plugin" Version="14.1.0" />
     <!-- External dependencies for all packages -->
     <PackageVersion Include="Antlr4.Runtime.Standard" Version="4.13.1" />
     <PackageVersion Include="Conllu" Version="1.1.2" />
-    <PackageVersion Include="coverlet.collector" Version="10.1.0" />
-    <PackageVersion Include="CsvHelper" Version="34.0.0" />
+    <PackageVersion Include="coverlet.collector" Version="10.1.1" />
+    <PackageVersion Include="CsvHelper" Version="34.1.0" />
+    <PackageVersion Include="Fusi.Api.DataServices" Version="0.2.0" />
+    <PackageVersion Include="Fusi.Api.DataServices.Mvc" Version="0.2.0" />
+    <PackageVersion Include="Fusi.Api.DataServices.PgSql" Version="0.2.0" />
     <PackageVersion Include="Fusi.Api.Auth.Controllers" Version="8.0.0" />
     <PackageVersion Include="Fusi.Api.Auth.Models" Version="8.0.0" />
     <PackageVersion Include="Fusi.Api.Auth.Services" Version="8.0.0" />
     <PackageVersion Include="Fusi.DbManager.PgSql" Version="7.0.0" />
     <PackageVersion Include="Fusi.Microsoft.Extensions.Configuration.InMemoryJson" Version="6.0.0" />
     <PackageVersion Include="Fusi.OpenXml" Version="5.0.0" />
-    <PackageVersion Include="Fusi.Text" Version="8.0.0" />
+    <PackageVersion Include="Fusi.Text" Version="8.0.2" />
     <PackageVersion Include="Fusi.Tools" Version="10.0.0" />
     <PackageVersion Include="Fusi.Tools.Configuration" Version="10.0.0" />
     <PackageVersion Include="Fusi.UDPipe" Version="5.0.0" />
@@ -50,12 +53,12 @@
     <PackageVersion Include="MessagingApi.Extras" Version="7.1.0" />
     <PackageVersion Include="MessagingApi.Mailjet" Version="7.1.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.13" />
+    <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="11.0.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc" Version="2.3.14" />
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.13" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.13" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.13" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Caching.Memory" Version="11.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Configuration" Version="11.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="11.0.0" />
@@ -68,15 +71,15 @@
     <PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="11.0.0" />
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="8.0.0" />
     <PackageVersion Include="NPOI" Version="2.8.1" />
-    <PackageVersion Include="Npgsql" Version="10.0.3" />
-    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <PackageVersion Include="Npgsql" Version="11.0.0" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
     <PackageVersion Include="Polly" Version="8.9.1" />
-    <PackageVersion Include="Scalar.AspNetCore" Version="2.21.0" />
-    <PackageVersion Include="Serilog" Version="4.4.0" />
-    <PackageVersion Include="Serilog.AspNetCore" Version="10.0.0" />
+    <PackageVersion Include="Scalar.AspNetCore" Version="3.3.0" />
+    <PackageVersion Include="Serilog" Version="4.4.1" />
+    <PackageVersion Include="Serilog.AspNetCore" Version="11.0.0" />
     <PackageVersion Include="Serilog.Exceptions" Version="8.4.0" />
-    <PackageVersion Include="Serilog.Extensions.Hosting" Version="10.0.0" />
-    <PackageVersion Include="Serilog.Extensions.Logging" Version="10.0.0" />
+    <PackageVersion Include="Serilog.Extensions.Hosting" Version="11.0.0" />
+    <PackageVersion Include="Serilog.Extensions.Logging" Version="11.0.0" />
     <PackageVersion Include="Serilog.Sinks.Console" Version="6.1.1" />
     <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
     <PackageVersion Include="Serilog.Sinks.MongoDB" Version="8.0.0" />

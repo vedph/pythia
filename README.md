@@ -51,7 +51,7 @@ docker buildx build --platform linux/amd64,linux/arm64 -t vedph2020/pythia-api:5
 To **restore a database** when the container starts (so that you can play with a prebuilt index) you have two options:
 
 - [restoring database from Docker compose](https://stackoverflow.com/questions/70879120/how-to-restore-postgresql-in-docker-compose)
-- restore a database from a set of PostgreSQL binary files generated via bulk table copy (e.g. `COPY table TO STDOUT (FORMAT BINARY);`), have your dump files (one for each table in the database) in some folder in your host machine (e.g. `/opt/dump`), connect this folder to the container API via a volume, and set the corresponding environment variable (`DATA_SOURCEDIR`) to that volume. In this case, the API will seed data from the dump files on startup when creating the database. Example:
+- restore a database from a set of PostgreSQL binary files generated via bulk table copy (e.g. `COPY table TO STDOUT (FORMAT BINARY);`), have your dump files (one for each table in the database) in some folder in your host machine (e.g. `/opt/dump`), connect this folder to the container API via a volume, and set the corresponding environment variable (`DATA__SOURCEDIR`) to that volume. In this case, the API will import the dump files when its database has no documents (see [Data Initialization](#data-initialization)). Example:
 
 ```yml
 pythia-api:
@@ -80,6 +80,23 @@ volumes:
 ./dbtool bulk-write pythia c:/users/dfusi/desktop/pythia-bulk app_role,app_role_claim,app_user,app_user_claim,app_user_login,app_user_role,app_user_token,corpus,document,document_attribute,document_corpus,lemma,lemma_count,profile,span,span_attribute,word,word_count
 ```
 
+### Data Initialization
+
+The API initializes its database in the background (see `Fusi.Api.DataServices`), so that it starts listening at once, even when a large corpus is being imported:
+
+1. if the database does not exist, it is created with the Pythia schema (an existing empty database, like the one created by the PostgreSQL container from `POSTGRES_DB`, just gets the schema).
+2. if the database has no documents and `Data:SourceDir` has dump files (`NNNNN_table.bin`, as written by `pythia bulk-write`), they are imported in a **single transaction**: a failed import leaves no partial data, and is just retried at the next start. Identity sequences are then synchronized with the imported IDs.
+3. once the data are ready, the stock user accounts (`StockUsers`) are seeded. This happens after the import, because the dumps include the accounts tables.
+
+An existing database with documents is never changed, and a database containing tables not belonging to Pythia is never touched. A database with no documents and no dumps to import is ready (an empty corpus, e.g. to be filled by indexing).
+
+Until the data are ready, all the API endpoints return 503 (with a `Retry-After` header while initializing). These endpoints are always available:
+
+- `api/data-services/status`: the status of the Pythia data (`Initializing`, `Seeding`, `Ready`, `Unavailable`, `Failed`), with its message (e.g. the number of documents).
+- `health`: all the health checks; `health/data`: the data only (503 unless they are ready). Use it e.g. for a Docker healthcheck.
+
+The same seeding is available from the CLI, with `pythia import-dump <DIR> [-d DB] [--force]` and `pythia info [-d DB]` (see [CLI](docs/16-cli.md)).
+
 ### Server Settings
 
 These API settings are relevant when deploying in a server. You can set them in `appsettings.json` or, more commonly, via environment variables in `docker-compose.yml` (a `:` in a setting path becomes `__`, and array items are numbered, e.g. `ForwardedHeaders:KnownNetworks[0]` is `FORWARDEDHEADERS__KNOWNNETWORKS__0`):
@@ -87,6 +104,11 @@ These API settings are relevant when deploying in a server. You can set them in 
 | setting                          | environment variable                 | default    | description                                                                                                                                                                                     |
 | -------------------------------- | ------------------------------------ | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `AllowedOrigins`                 | `ALLOWEDORIGINS__0`, ...             |            | the origins of the web app (CORS).                                                                                                                                                              |
+| `Data:SourceDir`                 | `DATA__SOURCEDIR`                    |            | the directory with the dump files to import into a database without documents (see [Data Initialization](#data-initialization)).                                                               |
+| `Data:EnableAutoInitialization`  | `DATA__ENABLEAUTOINITIALIZATION`     | `true`     | false to skip the data initialization, assuming that the database is ready.                                                                                                                     |
+| `Data:InitializationDelaySeconds` | `DATA__INITIALIZATIONDELAYSECONDS`  | `0`        | the delay before initializing data. When not set, the legacy `SeedDelay` (`SEEDDELAY`) is used. Usually not required, as connection errors are retried.                                        |
+| `Data:InitializationRetryCount`  | `DATA__INITIALIZATIONRETRYCOUNT`     | `10`       | the number of retries on transient errors, like a database not yet accepting connections.                                                                                                       |
+| `Data:StopOnInitializationFailure` | `DATA__STOPONINITIALIZATIONFAILURE` | `true`   | true to stop the API when data initialization fails; false to keep it running, returning 503.                                                                                                   |
 | `Jwt:SecureKey`                  | `JWT__SECUREKEY`                     |            | the key used to sign authentication tokens: **always replace it** in a server.                                                                                                                  |
 | `Reader:IsFullTextDisabled`      | `READER__ISFULLTEXTDISABLED`         | `false`    | when true, the API never serves whole documents to non-admin users, but only the context of search results (e.g. for copyright reasons). Documents text, map and path endpoints return 403.     |
 | `SearchExport:MaxRows`           | `SEARCHEXPORT__MAXROWS`              | `0`        | the maximum number of rows exported to CSV by a single search export request (0=unlimited). Set it when the API is public, to avoid long-running exports of very frequent terms.                |
@@ -289,7 +311,7 @@ To run the API with the sample, 1-document database, you can generate the binary
 ./dbtool bulk-write pythia c:/users/dfusi/desktop/pythia-bulk app_role,app_role_claim,app_user,app_user_claim,app_user_login,app_user_role,app_user_token,corpus,document,document_attribute,document_corpus,lemma,lemma_count,profile,span,span_attribute,word,word_count
 ```
 
-You then have to place these files under the folder specified in the API configuration variable `Data:SourceDir`.
+You then have to place these files under the folder specified in the API configuration variable `Data:SourceDir`: they are imported when the database has no documents (see [Data Initialization](#data-initialization)). Alternatively, import them with `./pythia import-dump <DIR>`.
 
 ## ANTLR
 

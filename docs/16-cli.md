@@ -15,7 +15,9 @@
   - [Dump Text Spans Command](#dump-text-spans-command)
   - [Dump Map Command](#dump-map-command)
   - [Export Search Command](#export-search-command)
+  - [Import Dump Command](#import-dump-command)
   - [Index Command](#index-command)
+  - [Info Command](#info-command)
   - [Query Command](#query-command)
   - [Convert MorphIt Index Command](#convert-morphit-index-command)
   - [Check Word Index Command](#check-word-index-command)
@@ -85,6 +87,29 @@ Example:
 ./pythia index-w -c ^date_value=3 -c ^nascita-avv=7 -x author -x data -x date-value -x path -x gruppo-atto -x gruppo-nr -x sede-raccolta -n abbr -n address -n email -n foreign -n org-f -n org-m -n pn-f -n pn-m -n pn-s -p ABBR -p DATE -p EMAIL -p NUM -p PROPN -p SYM -p X
 ```
 
+## Import Dump Command
+
+🎯 Import the tables data exported with the [bulk write command](#bulk-write-command) into a database, creating it when missing. This is the same seeding used by the API (see `Data:SourceDir`), and it is safer than the [bulk read command](#bulk-read-command):
+
+- all the tables are imported in a single transaction, so that a failed import leaves no partial data;
+- identity sequences are synchronized with the imported IDs, so that new documents can be added later;
+- a database having documents is not changed, unless `--force` is specified;
+- a database containing tables not belonging to Pythia is never changed.
+
+```ps1
+./pythia import-dump <INPUT_DIR> [-d <DB_NAME>] [-f]
+```
+
+- `INPUT_DIR` is the directory with the dump files (`NNNNN_table.bin`).
+- `-d DB_NAME` is the target database name. Default=`pythia`.
+- `-f` (`--force`): import even when the database already has documents, replacing the content of the dumped tables.
+
+Example:
+
+```ps1
+./pythia import-dump c:/users/dfusi/desktop/dump
+```
+
 ## Bulk Read Command
 
 🎯 Import bulk tables data from the database as exported with the [bulk write command](#bulk-write-command).
@@ -116,7 +141,7 @@ Example:
 ./pythia bulk-write c:/users/dfusi/desktop/dump
 ```
 
-💡 This function is used to allow the Pythia API restore a database from a set of PostgreSQL binary files generated via bulk table copy (e.g. `COPY table TO STDOUT (FORMAT BINARY);`). You must have your dump files (one for each table in the database) in some folder in your host machine; connect this folder to the container API via a volume; and set the corresponding environment variable (`DATA_SOURCEDIR`) to that volume. If this is true, the API will seed data from the dump files on startup when creating the database. Example:
+💡 This function is used to allow the Pythia API restore a database from a set of PostgreSQL binary files generated via bulk table copy (e.g. `COPY table TO STDOUT (FORMAT BINARY);`). You must have your dump files (one for each table in the database) in some folder in your host machine; connect this folder to the container API via a volume; and set the corresponding environment variable (`DATA__SOURCEDIR`) to that volume. If this is true, the API will import the dump files in a single transaction when its database has no documents (see also the [import dump command](#import-dump-command)). Example:
 
 ```yml
 pythia-api:
@@ -285,6 +310,17 @@ When dump mode is enabled, the filtered text is dumped to the specified director
 - `-t PLUGIN_TAG`: the tag of the Pythia factory provider plugin to use. For instance, `-t pythia-factory-provider.chiron` to use Chiron-based token filters.
 - `-u DUMP_MODE`: the optional dump mode to use: 0=none (default), 1=dump filtered text, 2=dump filtered text and don't index.
 - `-r DUMP_DIR`: the directory to dump files to when dumping is enabled with `-u`.
+
+## Info Command
+
+🎯 Show whether a database is ready, with the same check used by the API. The exit code is 0 when ready, 3 when not ready, 1 on error.
+
+```ps1
+./pythia info [-d <DB_NAME>] [-i <INPUT_DIR>]
+```
+
+- `-d DB_NAME` is the database name. Default=`pythia`.
+- `-i INPUT_DIR` is the optional dumps directory: when specified, a database without documents is not ready if there are dumps to import (as in the API).
 
 ## Query Command
 

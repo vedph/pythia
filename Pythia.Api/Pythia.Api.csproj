@@ -12,6 +12,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="Fusi.Api.Auth.Controllers" />
+		<PackageReference Include="Fusi.Api.DataServices.Mvc" />
 		<PackageReference Include="Fusi.DbManager.PgSql" />
 		<PackageReference Include="Fusi.Tools" />
 		<PackageReference Include="MessagingApi" />

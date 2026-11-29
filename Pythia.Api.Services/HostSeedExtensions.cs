@@ -48,6 +48,9 @@ public static class HostSeedExtensions
     /// <param name="host">The host.</param>
     /// <returns>The received host, to allow concatenation.</returns>
     /// <exception cref="ArgumentNullException">serviceProvider</exception>
+    [Obsolete("Blocks the startup, and imports the data without a " +
+        "transaction: use AddPythiaDataService (and AddPythiaAccountSeeding " +
+        "for accounts) instead")]
     public static async Task<IHost> SeedAsync(this IHost host)
     {
         using var scope = host.Services.CreateScope();

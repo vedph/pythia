@@ -27,6 +27,7 @@
 	</PropertyGroup>
 	
 	<ItemGroup>
+		<PackageReference Include="Fusi.Api.DataServices" />
 		<PackageReference Include="Fusi.DbManager.PgSql" />
 		<PackageReference Include="Fusi.Microsoft.Extensions.Configuration.InMemoryJson" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore" />

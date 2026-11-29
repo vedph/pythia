@@ -25,6 +25,7 @@
   <Project Path="Corpus.Sql/Corpus.Sql.csproj" />
   <Project Path="Pythia.Api.Controllers/Pythia.Api.Controllers.csproj" />
   <Project Path="Pythia.Api.Models/Pythia.Api.Models.csproj" />
+  <Project Path="Pythia.Api.Services.Test/Pythia.Api.Services.Test.csproj" />
   <Project Path="Pythia.Api.Services/Pythia.Api.Services.csproj" />
   <Project Path="Pythia.Api/Pythia.Api.csproj" />
   <Project Path="Pythia.Cli.Core/Pythia.Cli.Core.csproj" />

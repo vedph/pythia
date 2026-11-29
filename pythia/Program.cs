@@ -102,6 +102,15 @@ public static class Program
                     .WithDescription("Bulk-read all the Pythia database " +
                     "tables from files");
 
+                config.AddCommand<ImportDumpCommand>("import-dump")
+                    .WithDescription("Import the Pythia database tables " +
+                    "from bulk-write files in a single transaction, creating " +
+                    "the database if missing (as the API does)");
+
+                config.AddCommand<InfoCommand>("info")
+                    .WithDescription("Show whether the Pythia database is " +
+                    "ready (exit code 0=ready, 3=not ready)");
+
                 config.AddCommand<CheckMetaFileCommand>("check-meta")
                     .WithDescription("Check that each source file for indexing " +
                     "has its companion meta file");

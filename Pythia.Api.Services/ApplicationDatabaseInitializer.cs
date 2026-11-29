@@ -11,6 +11,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace Pythia.Api.Services;
 
@@ -43,6 +44,13 @@ public sealed class ApplicationDatabaseInitializer :
         user.FirstName = options.FirstName;
         user.LastName = options.LastName;
     }
+
+    /// <summary>
+    /// Seeds the stock user accounts with their roles, without initializing
+    /// the database, which must exist (e.g. as created by the Pythia data
+    /// service). This is idempotent.
+    /// </summary>
+    public Task SeedAccountsAsync() => SeedUsersWithRoles();
 
     /// <summary>
     /// Initializes the database.

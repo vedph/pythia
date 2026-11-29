@@ -32,6 +32,7 @@ using System.Text;
 using Corpus.Core;
 using Corpus.Sql;
 using Fusi.Api.Auth.Services;
+using Fusi.Api.DataServices.Mvc;
 using Pythia.Core;
 using Pythia.Sql.PgSql;
 
@@ -473,6 +474,16 @@ public static class Program
 
         services.AddSingleton<IPythiaFactoryProvider>(
             _ => new StandardPythiaFactoryProvider(cs));
+
+        // Pythia data service (see Fusi.Api.DataServices): in the background,
+        // creates the database when missing, and imports into it the dumps
+        // in Data:SourceDir, if any, without blocking the startup. Until the
+        // data are ready, the API returns 503 (see AddControllers in Main).
+        services.AddPythiaDataService(config);
+
+        // stock user accounts, seeded once the data are ready, because the
+        // database dumps include the accounts tables
+        services.AddPythiaAccountSeeding();
     }
     #endregion
 
@@ -517,8 +528,11 @@ public static class Program
             builder.Services.AddMemoryCache();
             // add OpenAPI
             builder.Services.AddOpenApi();
-            // add controllers
-            builder.Services.AddControllers()
+            // add controllers: all of them require the Pythia data to be
+            // ready, and return 503 until they are (the status and health
+            // endpoints are not controllers, so they are always available)
+            builder.Services.AddControllers(options => options.Filters.Add(
+                    new RequireDataReadyAttribute<PythiaStatus>()))
                 .AddApplicationPart(typeof(DocumentController).Assembly)
                 .AddControllersAsServices();
 
@@ -570,13 +584,13 @@ public static class Program
             // proxy
             app.UseResponseCaching();
 
-            // await app.SeedAuthAsync();
-
-            // seed Cadmus database (via Services/HostSeedExtension)
-            await app.SeedAsync();
-
             // map controllers and Scalar API
             app.MapControllers();
+            // health checks: all (/health), and data services only (/health/data)
+            app.MapHealthChecks("/health");
+            app.MapDataServicesHealthChecks();
+            // status of the data services (api/data-services/status)
+            app.MapDataServicesStatus();
             app.MapOpenApi();
             app.MapScalarApiReference(options =>
             {
