@@ -2,7 +2,9 @@
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [14.1.0 - unpublished]
+- 2026-12-03: updated packages.
+
+## [14.1.0]
 
 - 2026-11-29: data initialization aligned to the shared data services architecture (`Fusi.Api.DataServices` 0.2.0):
   - new `PythiaSeeder` (`Pythia.Sql.PgSql`): creates the database when missing (an existing empty database just gets the schema), and imports the dump files (`NNNNN_table.bin`) into it when it has no documents, in a **single transaction**, synchronizing identity sequences and updating statistics. Before, a failed import left partial data, which were then served as complete, and sequences were not synchronized. A database containing tables not belonging to Pythia is never changed. `PythiaSeeder` derives from `PgSqlDumpSeeder` (`Fusi.Api.DataServices.PgSql`), shared with the other services seeded from dumps, and `PythiaDataOptions` from `PgSqlDumpDataOptions`.
@@ -13,11 +15,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   - CLI: new commands `import-dump` (the same seeding used by the API, with `--force`) and `info` (exit code 0=ready, 3=not ready).
   - new test project `Pythia.Api.Services.Test`, and tests for `PythiaSeeder`.
 
-## [14.0.0 - unpublished]
+## [14.0.0]
 
 - 2026-11-14: ⚠️ upgraded to .NET 11. Note that Entity Framework Core related packages are not yet updated as we wait for the PostgreSQL provider to be released.
 
-## [13.0.0 - unpublished]
+## [13.0.0]
 
 - 2026-10-22:
   - updated packages.
