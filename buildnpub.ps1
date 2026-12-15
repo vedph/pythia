@@ -3,13 +3,12 @@
 #   .\buildnpub.ps1 -Pack
 # - to pack and push locally:
 #   .\buildnpub.ps1 -Pack -PushLocal
-# - to pack and push to NuGet.org:
-#   .\buildnpub.ps1 -Pack -PushNuGet
+# To publish to NuGet.org, use the "Publish NuGet" GitHub action
+# (.github/workflows/publish-nuget.yml).
 
 param(
     [switch]$Pack,
     [switch]$PushLocal,
-    [switch]$PushNuGet,
     [string]$LocalFeed = "C:\Projects\_NuGet",
     [string]$NuGetExe = "C:\Exe\nuget.exe"
 )
@@ -85,14 +84,6 @@ if ($Pack) {
                     & $NuGetExe add $pkg.FullName -Source $LocalFeed
                 }
             }
-
-            # If pushing to NuGet.org, push immediately after packing
-            if ($PushNuGet) {
-                foreach ($pkg in $nupkgs) {
-                    Write-Host "  -> Pushing $($pkg.Name) to NuGet.org" -ForegroundColor Cyan
-                    & $NuGetExe push $pkg.FullName -Source https://api.nuget.org/v3/index.json -SkipDuplicate
-                }
-            }
         } else {
             Write-Host "WARNING: Project not found: $fullPath" -ForegroundColor Yellow
         }
@@ -104,26 +95,6 @@ if ($PushLocal -and -not $Pack) {
     Write-Host "`n=== PUSHING TO LOCAL FEED ===" -ForegroundColor Yellow
     Write-Host "Note: Packages are already added incrementally during packing." -ForegroundColor Cyan
     Write-Host "This section only runs if you use -PushLocal without -Pack." -ForegroundColor Cyan
-}
-
-# 3. Push to NuGet.org (only runs if -PushNuGet without -Pack)
-if ($PushNuGet -and -not $Pack) {
-    Write-Host "`n=== PUSHING TO NUGET.ORG ===" -ForegroundColor Yellow
-    Write-Host "Note: Packages are pushed incrementally during packing when using -Pack -PushNuGet." -ForegroundColor Cyan
-
-    foreach ($projPath in $projectOrder) {
-        $fullPath = Join-Path $PSScriptRoot $projPath
-
-        if (Test-Path $fullPath) {
-            $projDir = Split-Path $fullPath
-            $nupkgs = Get-ChildItem "$projDir\bin\Release" -Filter *.nupkg -ErrorAction SilentlyContinue
-
-            foreach ($pkg in $nupkgs) {
-                Write-Host "Pushing $($pkg.Name) to NuGet.org" -ForegroundColor Green
-                & $NuGetExe push $pkg.FullName -Source https://api.nuget.org/v3/index.json -SkipDuplicate
-            }
-        }
-    }
 }
 
 Write-Host "`nDone." -ForegroundColor Cyan
