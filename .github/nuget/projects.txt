@@ -1,0 +1,27 @@
+# Projects to publish, one path per line, relative to the repository root.
+# List dependencies first: each project comes after those it depends on.
+# Only the projects listed here are ever packed. Lines with # are comments.
+
+Corpus.Core/Corpus.Core.csproj
+Corpus.Api.Models/Corpus.Api.Models.csproj
+Corpus.Api.Controllers/Corpus.Api.Controllers.csproj
+Corpus.Core.Plugin/Corpus.Core.Plugin.csproj
+Corpus.Sql/Corpus.Sql.csproj
+Corpus.Sql.PgSql/Corpus.Sql.PgSql.csproj
+Pythia.Core/Pythia.Core.csproj
+Pythia.Api.Models/Pythia.Api.Models.csproj
+Pythia.Cli.Core/Pythia.Cli.Core.csproj
+Pythia.Core.Plugin/Pythia.Core.Plugin.csproj
+Pythia.Sql/Pythia.Sql.csproj
+Pythia.Sql.PgSql/Pythia.Sql.PgSql.csproj
+Pythia.Api.Services/Pythia.Api.Services.csproj
+Pythia.Api.Controllers/Pythia.Api.Controllers.csproj
+Pythia.Udp.Plugin/Pythia.Udp.Plugin.csproj
+Pythia.Xlsx.Plugin/Pythia.Xlsx.Plugin.csproj
+Pythia.Cli.Plugin.Standard/Pythia.Cli.Plugin.Standard.csproj
+Pythia.Cli.Plugin.Udp/Pythia.Cli.Plugin.Udp.csproj
+Pythia.Cli.Plugin.Xlsx/Pythia.Cli.Plugin.Xlsx.csproj
+Pythia.Tagger/Pythia.Tagger.csproj
+Pythia.Tagger.DBLite/Pythia.Tagger.LiteDB.csproj
+Pythia.Tagger.Ita.Plugin/Pythia.Tagger.Ita.Plugin.csproj
+Pythia.Tools/Pythia.Tools.csproj

@@ -30,7 +30,6 @@
 		<PackageReference Include="Microsoft.AspNetCore.Mvc" />
 		<PackageReference Include="Microsoft.Extensions.Configuration" />
 		<PackageReference Include="Microsoft.Extensions.FileProviders.Physical" />
-		<PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" />
 		<PackageReference Include="Serilog" />
 		<PackageReference Include="System.IdentityModel.Tokens.Jwt" />

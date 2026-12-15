@@ -36,8 +36,8 @@ public static class PythiaServiceCollectionExtensions
     /// Adds the Pythia data service: its status (<see cref="PythiaStatus"/>),
     /// seeder (<see cref="PythiaSeeder"/>), health check, and background
     /// initialization, which creates the database when missing and imports
-    /// the dumps in <see cref="PythiaDataOptions.SourceDir"/> into it,
-    /// without blocking the startup. This is idempotent.
+    /// the dumps in source directory into it, without blocking the startup.
+    /// This is idempotent.
     /// </summary>
     /// <param name="services">The services.</param>
     /// <param name="options">The options.</param>

@@ -1,0 +1,134 @@
+# Packs the projects listed in .github/nuget/projects.txt and, on request,
+# pushes them to nuget.org with Trusted Publishing (no stored API key).
+#
+# Started only by hand: Actions > Publish NuGet > Run workflow.
+#   dry-run  pack and report, push nothing
+#   publish  pack, report and push
+#
+# Do not rename this file: its name is part of the nuget.org policy.
+# Lines marked EDIT are the ones to adapt. Setup guide: PUBLISH.md.
+name: Publish NuGet
+run-name: "NuGet ${{ inputs.mode }} from ${{ github.ref_name }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "What to do"
+        type: choice
+        options: [dry-run, publish]
+        default: dry-run
+
+env:
+  # EDIT: your nuget.org profile name (NOT your email address)
+  NUGET_USER: myrmex
+  # EDIT: SDK able to build all the listed projects
+  DOTNET_VERSION: "11.0.x"
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+# never run two publications of the same repository at once
+concurrency:
+  group: publish-nuget
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    name: Pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check settings
+        if: inputs.mode == 'publish'
+        shell: pwsh
+        env:
+          REF: ${{ github.ref }}
+          MAIN_REF: refs/heads/${{ github.event.repository.default_branch }}
+        run: |
+          if ($env:NUGET_USER -like 'YOUR-*') {
+            throw 'Set NUGET_USER in publish-nuget.yml.'
+          }
+          if ($env:REF -ne $env:MAIN_REF) {
+            throw "Publish from $env:MAIN_REF only (this is $env:REF)."
+          }
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Pack
+        shell: pwsh
+        run: ./.github/nuget/pack.ps1 -RequireNew:$('${{ inputs.mode }}' -eq 'publish')
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: nuget-packages
+          path: artifacts/nuget/out/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish
+    needs: pack
+    if: inputs.mode == 'publish'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Optional: uncomment to use a GitHub environment (e.g. to require an
+    # approval); the same name must then be set in the nuget.org policy.
+    # environment: nuget
+    permissions:
+      id-token: write # lets this job, and only this one, request the token
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@v8
+        with:
+          name: nuget-packages
+          path: out
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      # the key lasts 1 hour, so it is requested just before pushing
+      - name: Get temporary API key
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ env.NUGET_USER }}
+
+      - name: Push
+        shell: pwsh
+        working-directory: out
+        env:
+          API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          $failed = @()
+          # order.txt lists the packages in dependency order; the .snupkg
+          # next to each .nupkg is pushed automatically
+          foreach ($file in Get-Content order.txt) {
+            $ok = $false
+            for ($try = 1; $try -le 3 -and -not $ok; $try++) {
+              if ($try -gt 1) { Start-Sleep -Seconds 15 }
+              Write-Host "=== $file (attempt $try)"
+              dotnet nuget push $file --api-key $env:API_KEY `
+                --source https://api.nuget.org/v3/index.json --skip-duplicate
+              $ok = $LASTEXITCODE -eq 0
+            }
+            if (-not $ok) { $failed += $file }
+          }
+          if ($failed) {
+            throw "Not pushed: $($failed -join ', '). Run again to retry."
+          }
+          # do not leak the exit code of a failed, then retried, push
+          exit 0
